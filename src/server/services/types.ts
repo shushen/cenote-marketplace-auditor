@@ -35,6 +35,13 @@ export interface PriceCalcOpts {
     forgePromoStartDate?: string | null;
     /** Inclusive end date of the app's Forge 0% take rate promo window (Cloud only). Empty = still running. */
     forgePromoEndDate?: string | null;
+    /**
+     * Vendor's accumulated Marketplace revenue in USD across all apps, as of the sale (drives the "less than $1M"
+     * payout rule). When omitted, revenue is unknown and the rule is not applied.
+     */
+    accRevenue?: number;
+    /** True for Rovo/Runs-on-Atlassian apps. Defaults to IS_ROA config. */
+    isRoA?: boolean;
 }
 
 export interface PriceResult {
