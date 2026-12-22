@@ -4,7 +4,7 @@ import { ConfigDao } from '#server/database/dao/ConfigDao.js';
 import { ConfigKey } from '#common/types/configItem.js';
 import { SlackChannelType } from '#common/types/slackChannel.js';
 import { TYPES } from '#server/config/types.js';
-import { buildSiteFilter, encodeSlackText } from '#server/util/SlackUtils.js';
+import { buildSiteFilter, COMPANY_UNKNOWN_SUFFIX, encodeSlackText, firstContactEmail, SITE_UNKNOWN_SUFFIX } from '#server/util/SlackUtils.js';
 import { formatCurrency } from '#common/util/formatCurrency.js';
 import { dateDiff } from '#common/util/dateUtils.js';
 import { Transaction } from '#common/entities/Transaction.js';
@@ -197,9 +197,14 @@ export class SlackService {
         const { addonName, lastUpdated } = license.data;
         const { licenseType } = license.data;
         const { hosting } = license.data;
-        const { company } = license.data.contactDetails;
+        const { company, technicalContact, billingContact } = license.data.contactDetails;
         const { maintenanceStartDate, maintenanceEndDate } = license.data;
         const { evaluationOpportunitySize, cloudSiteHostname, tier } = license.data;
+
+        // Anonymised licenses have neither a company nor a site hostname, so fall back to a contact email address,
+        // marked as a stand-in. Using it as the hostname also lets the site hostname filter match (e.g. bugcrowdninja.com
+        // addresses, or every anonymised license via the "(Site unknown)" marker).
+        const contactEmail = firstContactEmail(technicalContact, billingContact);
 
         // New evaluations and new installs of free apps are both announced
         if (!SLACK_LICENSE_KINDS.includes(licenseType)) {
@@ -212,8 +217,8 @@ export class SlackService {
             lastUpdated,
             addonName,
             hosting,
-            company: company ?? 'Unknown',
-            cloudSiteHostname,
+            company: company || (contactEmail ? `${contactEmail}${COMPANY_UNKNOWN_SUFFIX}` : 'Unknown'),
+            cloudSiteHostname: cloudSiteHostname || (contactEmail ? `${contactEmail}${SITE_UNKNOWN_SUFFIX}` : undefined),
             maintenanceStartDate,
             maintenanceEndDate,
             oldMaintenanceEndDate: oldLicenseData?.maintenanceEndDate,
@@ -226,7 +231,8 @@ export class SlackService {
     public mapTransactionForSlack(transaction: Transaction): SlackTransactionData {
         const { addonName } = transaction.data;
         const { saleDate, saleType, vendorAmount, tier } = transaction.data.purchaseDetails;
-        const { company } = transaction.data.customerDetails;
+        const { company, technicalContact, billingContact } = transaction.data.customerDetails;
+        const contactEmail = firstContactEmail(technicalContact, billingContact);
         const { maintenanceStartDate, maintenanceEndDate, licenseType, hosting } = transaction.data.purchaseDetails;
 
         return {
@@ -237,7 +243,7 @@ export class SlackService {
             vendorAmount,
             tier,
             saleType,
-            company: company ?? 'Unknown',
+            company: company || (contactEmail ? `${contactEmail}${COMPANY_UNKNOWN_SUFFIX}` : 'Unknown'),
             maintenanceStartDate: maintenanceStartDate,
             maintenanceEndDate: maintenanceEndDate,
             entitlementId: getTransactionDisplayId(transaction.data)

@@ -196,8 +196,11 @@ incoming-webhook
 - Optionally, set the "Site Hostname Filter (regex)" to restrict which new evaluations and free installs are posted. Only those whose
   cloud site hostname (for example `acme.atlassian.net`, without `https://`) matches the (case-insensitive) regular expression
   are posted; leave blank to post all. For example, `^(?!.*(bugbounty|bugcrowd))` skips bug bounty and Bugcrowd sites.
-  Evaluations with no site hostname (such as Server or Data Center) are matched as empty text, so a positive pattern such as
-  `^acme` will not post them. If the regex is invalid, all evaluations are posted.
+  Licenses with no site hostname (such as Server or Data Center, or anonymised cloud licenses) are matched against their
+  technical or billing contact email address followed by ` (Site unknown)` instead, or as empty text if there is no email,
+  so a positive pattern such as `^acme` will not post them, while `\(Site unknown\)` matches all of them. A missing
+  company name is likewise replaced in Slack messages by the email address followed by ` (Company unknown)`. If the regex
+  is invalid, all evaluations are posted.
 - Optionally, tick "Link entitlement IDs to the Atlassian Marketplace" (the last Slack setting) to make the entitlement IDs in
   Slack messages open the license in your Marketplace vendor reports
   (`https://marketplace.atlassian.com/manage/vendors/<vendor id>/report/licenses/details/<entitlement id>`) instead of this

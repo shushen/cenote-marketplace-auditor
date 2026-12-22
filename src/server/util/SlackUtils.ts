@@ -38,3 +38,27 @@ export function buildSiteFilter(
         return () => true;
     }
 }
+
+/** Appended to a contact email used in place of a missing company name / site hostname, so the stand-in is obvious. */
+export const COMPANY_UNKNOWN_SUFFIX = ' (Company unknown)';
+export const SITE_UNKNOWN_SUFFIX = ' (Site unknown)';
+
+/** Marketplace's placeholder for a contact who has asked to be forgotten */
+const RTBF = 'RTBF';
+
+/**
+ * Returns the first usable email address among the given contacts (pass them in order of preference).
+ *
+ * Marketplace reports anonymised data on some licenses (no company, no site hostname), but the technical and
+ * billing contacts usually still carry an email address. Contacts that asked to be forgotten have the literal
+ * value "RTBF" instead of an address, so that value is skipped. The value is not otherwise validated as an address.
+ */
+export function firstContactEmail(...contacts: ({ email?: string } | undefined)[]): string | undefined {
+    for (const contact of contacts) {
+        const email = contact?.email?.trim();
+        if (email && email !== RTBF) {
+            return email;
+        }
+    }
+    return undefined;
+}

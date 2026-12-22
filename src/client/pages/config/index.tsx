@@ -394,7 +394,7 @@ export const ConfigPage: React.FC = () => {
                                             error={!siteFilterValid}
                                             helperText={
                                                 siteFilterValid
-                                                    ? 'Only evaluations and free installs whose site hostname (e.g. acme.atlassian.net, without https://) matches this case-insensitive regex are posted. Leave blank to post all. Licenses with no hostname are matched as empty text. Example to skip bug bounty/bugcrowd sites: ^(?!.*(bugbounty|bugcrowd))'
+                                                    ? 'Only evaluations and free installs whose site hostname (e.g. acme.atlassian.net, without https://) matches this case-insensitive regex are posted. Leave blank to post all. Licenses with no hostname are matched against their contact email address followed by "(Site unknown)" (or empty text if there is no email). Example to skip bug bounty/bugcrowd sites: ^(?!.*(bugbounty|bugcrowd))'
                                                     : 'Invalid regular expression. Until fixed, all evaluations will be posted.'
                                             }
                                         />
